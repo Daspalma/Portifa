@@ -5,6 +5,8 @@ export interface Activity {
   image?: string;
   link?: string;
   skills?: string;
+  code?: string;
+  codeLanguage?: string;
 }
 
 export interface Subject {
@@ -19,12 +21,8 @@ export interface Certificate {
   icon?: string;
 }
 
-export interface SubjectData {
-  mathematics: Subject;
-  nature: Subject;
-  humanities: Subject;
-  languages: Subject;
-  iot: Subject;
-  database: Subject;
-  modeling: Subject;
+export interface TrimesterData {
+  general: Subject[];
+  technical: Subject[];
 }
+
