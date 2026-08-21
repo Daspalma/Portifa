@@ -148,7 +148,8 @@ export const TRIMESTER_DATA: Record<number, TrimesterData> = {
           {
             title: 'Atividade 1: Mural Interativo',
             description: 'A turma organizou um mural interativo físico fixado na escola reunindo os subtemas trabalhados ao longo do trimestre — introdução ao tema, poluição no meio ambiente, epidemiologia e dados, prevenção, saneamento básico e tratamento de água — combinando cartazes explicativos, infográficos estruturados e QR Codes interativos para aprofundamento, promovendo a divulgação científica para toda a comunidade escolar.',
-            justification: 'Competências e Habilidades: C2, H11, C3, H15, H18, C4, H23'
+            justification: 'Competências e Habilidades: C2, H11, C3, H15, H18, C4, H23',
+            link: 'https://canva.link/a8qs3akoyvyc6oo'
           },
           {
             title: 'Atividade 2: Seminário sobre Estequiometria na Indústria',
@@ -201,7 +202,8 @@ export const TRIMESTER_DATA: Record<number, TrimesterData> = {
           {
             title: 'Print da Nota do Red1000 - 2º Trimestre',
             description: 'Produção e avaliação de redação técnica no Red1000 com análise de critérios: Língua Portuguesa, Abordagem/Gênero, Defesa/Coerência, Coesão e Proposta de Intervenção.',
-            justification: 'Habilidade: H22 - Produzir textos técnicos de acordo com uma estrutura estabelecida.'
+            justification: 'Habilidade: H22 - Produzir textos técnicos de acordo com uma estrutura estabelecida.',
+            link: 'https://canva.link/jhu0nnyf58i2foz'
           }
         ]
       }
