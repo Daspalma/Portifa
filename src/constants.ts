@@ -217,7 +217,7 @@ export const TRIMESTER_DATA: Record<number, TrimesterData> = {
             title: 'Atividade 1: Projeto BP: Promotora de Crédito',
             description: 'Desenvolvi um sistema de software para solucionar o desafio técnico proposto pela BP – Promotora de Crédito.',
             justification: 'Habilidades: H1, H4, H6',
-            link: 'https://github.com/Davicpero/rinha-n-pae'
+            link: 'https://github.com/josehmsantos/gateway-quebrabanca.git'
           }
         ]
       },
@@ -229,7 +229,7 @@ export const TRIMESTER_DATA: Record<number, TrimesterData> = {
             title: 'Atividade 1: Projeto BP: Promotora de Crédito',
             description: 'Desenvolvi um sistema de software para solucionar o desafio técnico proposto pela BP – Promotora de Crédito.',
             justification: 'Habilidades: H1, H4, H6',
-            link: 'https://github.com/Davicpero/rinha-n-pae'
+            link: 'https://github.com/josehmsantos/gateway-quebrabanca.git'
           }
         ]
       },
