@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { TRIMESTER_DATA } from '../constants';
 import { Subject, Activity } from '../types';
 import { 
-  ChevronRight, 
   ChevronDown, 
   Laptop, 
   BookOpen, 
@@ -11,8 +10,9 @@ import {
   Code, 
   Copy, 
   Check, 
-  Sparkles,
-  Calendar
+  Calendar,
+  Layers,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -26,15 +26,22 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
   };
 
   return (
-    <div className="mt-3 rounded-2xl overflow-hidden border border-slate-700/60 bg-slate-950 text-slate-100 shadow-md">
-      <div className="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs font-mono text-slate-400">
-        <span className="flex items-center gap-1.5 font-semibold text-blue-400">
-          <Code size={14} />
-          {language ? `${language.toUpperCase()} • Arduino Sketch` : 'Código Arduino'}
-        </span>
+    <div className="mt-3.5 rounded-2xl overflow-hidden border border-slate-800 bg-[#0b1120] text-slate-100 shadow-lg">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-[#0f172a] border-b border-slate-800/80 text-xs font-mono text-slate-400">
+        <div className="flex items-center gap-2">
+          <div className="flex gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
+          </div>
+          <span className="flex items-center gap-1.5 font-semibold text-sky-400 ml-2">
+            <Code size={13} />
+            {language ? `${language.toUpperCase()} • Arduino Sketch` : 'Código Arduino'}
+          </span>
+        </div>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300 hover:text-white bg-slate-800/90 hover:bg-slate-700 px-3 py-1 rounded-lg transition-all cursor-pointer border border-slate-700/60 shadow-xs"
           title="Copiar código"
         >
           {copied ? (
@@ -50,7 +57,7 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
           )}
         </button>
       </div>
-      <pre className="p-4 text-xs font-mono overflow-x-auto leading-relaxed text-blue-100">
+      <pre className="p-4 text-xs font-mono overflow-x-auto leading-relaxed text-sky-100/90">
         <code>{code}</code>
       </pre>
     </div>
@@ -66,16 +73,16 @@ interface ActivityCardProps {
 function ActivityCard({ activity, index }: ActivityCardProps) {
   return (
     <motion.div
-      initial={{ x: -16, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: index * 0.08 }}
-      className="bg-white/60 backdrop-blur-sm p-6 rounded-[2rem] border border-white/50 shadow-sm flex flex-col gap-3.5 hover:shadow-md hover:border-blue-200 transition-all"
+      initial={{ y: 8, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ delay: index * 0.06, duration: 0.25 }}
+      className="bg-white/90 backdrop-blur-md p-6 rounded-[2rem] border border-white/80 shadow-[0_4px_20px_rgba(14,165,233,0.05)] flex flex-col gap-4 hover:shadow-[0_8px_30px_rgba(14,165,233,0.1)] hover:border-sky-200/80 transition-all"
     >
       <div>
-        <h4 className="font-bold text-blue-950 text-base mb-1.5 flex items-center gap-2">
+        <h4 className="font-black text-sky-950 text-base md:text-lg mb-1.5 flex items-center gap-2 tracking-tight">
           {activity.title}
         </h4>
-        <p className="text-blue-800/80 text-sm leading-relaxed">{activity.description}</p>
+        <p className="text-sky-950/80 text-sm leading-relaxed font-normal">{activity.description}</p>
       </div>
 
       {activity.code && (
@@ -83,23 +90,26 @@ function ActivityCard({ activity, index }: ActivityCardProps) {
       )}
 
       {activity.link && (
-        <a 
-          href={activity.link} 
-          target="_blank" 
-          rel="noreferrer"
-          className="w-fit flex items-center gap-2 text-xs font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full border border-blue-200/60 shadow-xs transition-all"
-        >
-          <span>Ver Atividade Completa</span>
-          <ExternalLink size={13} />
-        </a>
+        <div className="pt-1">
+          <a 
+            href={activity.link} 
+            target="_blank" 
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-50/80 hover:bg-sky-600 hover:text-white px-4 py-2.5 rounded-full border border-sky-200/80 shadow-xs hover:shadow-md transition-all duration-200 group"
+          >
+            <span>Ver Atividade Completa</span>
+            <ExternalLink size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </a>
+        </div>
       )}
 
       {activity.justification && (
-        <div className="pt-3 border-t border-blue-100/60 flex flex-col gap-1">
-          <span className="text-[10px] font-extrabold text-blue-400 uppercase tracking-wider">
+        <div className="pt-3.5 border-t border-sky-100/80 flex flex-col gap-1">
+          <span className="text-[10px] font-black text-sky-500 uppercase tracking-wider flex items-center gap-1">
+            <Layers size={11} />
             Competências & Habilidades
           </span>
-          <p className="text-xs text-blue-600/90 font-medium">{activity.justification}</p>
+          <p className="text-xs text-sky-800/90 font-medium leading-relaxed">{activity.justification}</p>
         </div>
       )}
     </motion.div>
@@ -119,13 +129,13 @@ export function SubjectAreas() {
 
   const renderSubjectList = (list: Subject[], icon: ReactNode, title: string) => (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2.5 px-3 mb-1">
-        <span className="p-2 bg-blue-100/80 rounded-xl text-blue-600 shadow-xs">
+      <div className="flex items-center gap-3 px-3 mb-1">
+        <span className="p-2.5 bg-white/90 rounded-2xl text-sky-600 shadow-xs border border-sky-100">
           {icon}
         </span>
         <div className="flex items-center justify-between flex-1">
-          <h3 className="font-black text-blue-900 uppercase tracking-widest text-xs">{title}</h3>
-          <span className="text-[11px] font-bold text-blue-400 bg-white/70 px-2.5 py-0.5 rounded-full border border-blue-100">
+          <h3 className="font-black text-sky-950 uppercase tracking-widest text-xs">{title}</h3>
+          <span className="text-[11px] font-bold text-sky-700 bg-white/90 px-3 py-1 rounded-full border border-sky-100 shadow-xs">
             {list.length} {list.length === 1 ? 'matéria' : 'matérias'}
           </span>
         </div>
@@ -138,24 +148,29 @@ export function SubjectAreas() {
             <button
               onClick={() => setSelectedId(isOpen ? null : subject.id)}
               className={cn(
-                "w-full flex items-center justify-between p-6 rounded-[2.5rem] transition-all duration-300 border shadow-xs",
+                "w-full flex items-center justify-between p-5 sm:p-6 rounded-[2.2rem] transition-all duration-300 border shadow-xs cursor-pointer",
                 isOpen 
-                  ? "bg-blue-600 text-white border-blue-500 shadow-blue-200/60" 
-                  : "bg-white/80 text-blue-900 border-white/60 hover:bg-white hover:border-blue-200 hover:translate-x-1"
+                  ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white border-sky-400 shadow-[0_10px_25px_rgba(14,165,233,0.3)] scale-[1.01]" 
+                  : "bg-white/80 text-sky-950 border-white/80 hover:bg-white hover:border-sky-200 hover:shadow-md hover:translate-x-1"
               )}
             >
               <div className="flex items-center gap-3">
-                <span className="font-bold text-base md:text-lg">{subject.name}</span>
+                <span className="font-bold text-base md:text-lg tracking-tight">{subject.name}</span>
                 <span className={cn(
-                  "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full",
+                  "text-[10px] font-black px-2.5 py-0.5 rounded-full transition-colors",
                   isOpen 
-                    ? "bg-white/20 text-white" 
-                    : "bg-blue-50 text-blue-500 border border-blue-100"
+                    ? "bg-white/25 text-white" 
+                    : "bg-sky-50 text-sky-600 border border-sky-100"
                 )}>
                   {subject.activities.length} {subject.activities.length === 1 ? 'atividade' : 'atividades'}
                 </span>
               </div>
-              {isOpen ? <ChevronDown size={22} /> : <ChevronRight size={22} className="opacity-40" />}
+              <div className={cn(
+                "w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
+                isOpen ? "bg-white/20 text-white rotate-180" : "bg-sky-50 text-sky-600"
+              )}>
+                <ChevronDown size={18} />
+              </div>
             </button>
 
             <AnimatePresence>
@@ -164,9 +179,10 @@ export function SubjectAreas() {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="p-3 md:p-4 flex flex-col gap-3.5 mt-2">
+                  <div className="p-2 sm:p-4 flex flex-col gap-3.5 mt-2">
                     {subject.activities.map((activity, idx) => (
                       <ActivityCard key={`${subject.id}-${idx}`} activity={activity} index={idx} />
                     ))}
@@ -181,35 +197,34 @@ export function SubjectAreas() {
   );
 
   return (
-    <section id="materias" className="flex flex-col gap-10">
+    <section id="materias" className="flex flex-col gap-10 scroll-mt-28">
       {/* Header & Trimester Toggle */}
       <div className="flex flex-col items-center gap-6 text-center">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 mb-3">
-            <Sparkles size={13} />
-            <span>Ano Letivo • Ensino Médio & Técnico</span>
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-white/85 px-4 py-1.5 rounded-full border border-white/90 mb-3 shadow-xs">
+            <span>Ensino Médio e Técnico</span>
           </div>
-          <h2 className="text-3xl md:text-4xl font-black text-blue-900 tracking-tight mb-2">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-sky-950 tracking-tight mb-3">
             Meu Aprendizado
           </h2>
-          <p className="text-blue-600/80 text-sm font-medium max-w-md mx-auto">
+          <p className="text-sky-900/80 text-sm sm:text-base font-medium max-w-md mx-auto leading-relaxed">
             Explore as produções, relatórios e projetos práticos desenvolvidos em cada trimestre.
           </p>
         </div>
 
         {/* Trimestre Selector Switch */}
-        <div className="bg-white/70 backdrop-blur-md p-1.5 rounded-full border border-white/60 shadow-md shadow-blue-100/80 flex items-center gap-1 relative z-20">
+        <div className="bg-white/80 backdrop-blur-xl p-1.5 rounded-full border border-white/90 shadow-[0_8px_30px_rgba(14,165,233,0.1)] flex items-center gap-1 relative z-20">
           <button
             onClick={() => handleTrimesterChange(1)}
             className={cn(
-              "px-6 py-2.5 rounded-full text-xs font-bold transition-all relative cursor-pointer",
+              "px-6 sm:px-8 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer",
               activeTrimester === 1 
-                ? "bg-blue-600 text-white shadow-sm" 
-                : "text-blue-700 hover:text-blue-900 hover:bg-blue-50/50"
+                ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-500/25" 
+                : "text-sky-800 hover:text-sky-950 hover:bg-sky-50/60"
             )}
           >
             <span className="flex items-center gap-2">
-              <Calendar size={13} />
+              <Calendar size={14} />
               1º Trimestre
             </span>
           </button>
@@ -217,21 +232,15 @@ export function SubjectAreas() {
           <button
             onClick={() => handleTrimesterChange(2)}
             className={cn(
-              "px-6 py-2.5 rounded-full text-xs font-bold transition-all relative cursor-pointer",
+              "px-6 sm:px-8 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer",
               activeTrimester === 2 
-                ? "bg-blue-600 text-white shadow-sm" 
-                : "text-blue-700 hover:text-blue-900 hover:bg-blue-50/50"
+                ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-500/25" 
+                : "text-sky-800 hover:text-sky-950 hover:bg-sky-50/60"
             )}
           >
             <span className="flex items-center gap-2">
-              <Calendar size={13} />
+              <Calendar size={14} />
               2º Trimestre
-              <span className={cn(
-                "text-[9px] uppercase px-1.5 py-0.5 rounded-full font-black",
-                activeTrimester === 2 ? "bg-white/20 text-white" : "bg-blue-100 text-blue-600"
-              )}>
-                Novo
-              </span>
             </span>
           </button>
         </div>
@@ -245,7 +254,7 @@ export function SubjectAreas() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -15 }}
           transition={{ duration: 0.25 }}
-          className="grid lg:grid-cols-2 gap-8 md:gap-12 items-start"
+          className="grid lg:grid-cols-2 gap-8 md:gap-10 items-start"
         >
           {/* Coluna Geral */}
           {renderSubjectList(currentData.general, <BookOpen size={18} />, "Base Comum (BNCC)")}
@@ -257,4 +266,6 @@ export function SubjectAreas() {
     </section>
   );
 }
+
+
 
