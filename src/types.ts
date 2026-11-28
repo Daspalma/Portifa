@@ -4,6 +4,7 @@ export interface Activity {
   justification: string;
   image?: string;
   link?: string;
+  pdf?: string;
   skills?: string;
   code?: string;
   codeLanguage?: string;

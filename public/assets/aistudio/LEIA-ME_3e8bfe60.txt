@@ -1,0 +1,25 @@
+PORTFOLIO ESCOLAR - GABRIEL PALMA
+
+ABRIR NO COMPUTADOR
+1. Extraia o ZIP inteiro.
+2. Abra ABRIR-PORTFOLIO.cmd (requer Node.js).
+3. Acesse http://localhost:4174 no navegador.
+4. Deixe a janela do servidor aberta enquanto usa o portfolio.
+Esta versao ja esta compilada: nao precisa instalar pacotes.
+
+EDITAR NO GOOGLE AI STUDIO OU EM UM EDITOR
+Importe o projeto completo, incluindo a pasta public.
+Instale as dependencias com npm install.
+Inicie a previa com npm run dev.
+Para gerar o site para hospedagem, use npm run build.
+A pasta dist gerada pode ser hospedada como um site estatico.
+
+PDFS
+Os documentos originais ficam em public/assets/aistudio.
+As paginas de visualizacao ficam em public/pdf-pages.
+O indice das paginas fica em src/pdf-pages.json.
+Mantenha essas pastas no projeto e na importacao do AI Studio.
+O botao Visualizar PDF mostra as paginas sem depender do leitor de PDF do navegador.
+Abrir PDF oferece o documento original, com texto selecionavel e download.
+
+Os textos das atividades, descricoes, justificativas e apresentacao pessoal foram preservados.

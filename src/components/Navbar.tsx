@@ -21,41 +21,42 @@ export function Navbar() {
       const offsetPosition = elementPosition + window.pageYOffset - navOffset;
       window.scrollTo({
         top: offsetPosition,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
   };
 
   return (
-    <nav className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] max-w-4xl bg-white/75 backdrop-blur-2xl border border-white/80 rounded-full px-6 sm:px-8 py-3 flex items-center justify-between z-50 shadow-[0_10px_35px_rgba(14,165,233,0.12)] transition-all">
-      <a 
-        href="#home" 
+    <nav className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] max-w-4xl bg-white/90 backdrop-blur-xl border border-white rounded-full px-6 sm:px-8 py-3 flex items-center justify-between gap-8 z-50 shadow-[0_14px_40px_rgba(7,37,92,0.18)] transition-all">
+      <a
+        href="#home"
         onClick={(e) => scrollToSection(e, '#home')}
-        className="flex items-center gap-3 cursor-pointer group"
+        className="flex items-center gap-3 cursor-pointer group whitespace-nowrap shrink-0"
       >
-        <div className="w-8 h-8 bg-gradient-to-tr from-sky-600 to-sky-400 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-md shadow-sky-500/25 group-hover:scale-105 transition-transform duration-200">
+        <div className="w-8 h-8 bg-gradient-to-tr from-sky-800 to-sky-500 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-md shadow-sky-900/20 group-hover:scale-105 transition-transform duration-200">
           GP
         </div>
-        <span className="font-bold text-sky-950 tracking-tight text-sm sm:text-base group-hover:text-sky-600 transition-colors">
+        <span className="font-bold text-sky-950 tracking-tight text-sm sm:text-base group-hover:text-sky-700 transition-colors whitespace-nowrap shrink-0">
           Gabriel Palma S.
         </span>
       </a>
 
-      <div className="hidden md:flex gap-1.5 items-center bg-sky-50/50 p-1 rounded-full border border-sky-100/60">
+      <div className="hidden md:flex gap-6 items-center">
         {navItems.map((item) => (
           <a
             key={item.name}
             href={item.href}
             onClick={(e) => scrollToSection(e, item.href)}
-            className="text-xs font-bold text-sky-900/80 hover:text-sky-600 hover:bg-white px-4 py-2 rounded-full transition-all duration-200 cursor-pointer shadow-xs hover:shadow-sm"
+            className="text-sm font-bold text-sky-950/80 hover:text-sky-700 transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
           >
             {item.name}
           </a>
         ))}
       </div>
 
-      <button 
-        className="md:hidden text-sky-900 p-2 rounded-full hover:bg-sky-100/50 transition-colors cursor-pointer" 
+      <button
+        type="button"
+        className="md:hidden text-sky-950 p-2 rounded-full hover:bg-sky-100/70 transition-colors cursor-pointer"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Abrir menu"
       >
@@ -69,14 +70,14 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-16 left-0 right-0 bg-white/95 backdrop-blur-2xl rounded-3xl p-5 flex flex-col gap-2 shadow-2xl border border-white/80 md:hidden"
+            className="absolute top-16 left-0 right-0 bg-white/95 backdrop-blur-2xl rounded-3xl p-5 flex flex-col gap-2 shadow-2xl border border-white md:hidden"
           >
             {navItems.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
                 onClick={(e) => scrollToSection(e, item.href)}
-                className="text-base font-bold text-sky-950 hover:text-sky-600 hover:bg-sky-50/70 px-4 py-3 rounded-2xl transition-colors cursor-pointer"
+                className="text-base font-bold text-sky-950 hover:text-blue-700 hover:bg-sky-50 px-4 py-3 rounded-2xl transition-colors cursor-pointer"
               >
                 {item.name}
               </a>
@@ -87,5 +88,3 @@ export function Navbar() {
     </nav>
   );
 }
-
-

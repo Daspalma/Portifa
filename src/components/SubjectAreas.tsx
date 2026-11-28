@@ -1,7 +1,8 @@
-import { useState, ReactNode } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TRIMESTER_DATA } from '../constants';
 import { Subject, Activity } from '../types';
+import pdfPagesData from '../pdf-pages.json';
 import { 
   ChevronDown, 
   Laptop, 
@@ -12,7 +13,9 @@ import {
   Check, 
   Calendar,
   Layers,
-  Sparkles
+  FileText,
+  Download,
+  X
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -68,15 +71,16 @@ interface ActivityCardProps {
   key?: string;
   activity: Activity;
   index: number;
+  onOpenPdf: (pdf: { url: string; title: string }) => void;
 }
 
-function ActivityCard({ activity, index }: ActivityCardProps) {
+function ActivityCard({ activity, index, onOpenPdf }: ActivityCardProps) {
   return (
     <motion.div
       initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: index * 0.06, duration: 0.25 }}
-      className="bg-white/90 backdrop-blur-md p-6 rounded-[2rem] border border-white/80 shadow-[0_4px_20px_rgba(14,165,233,0.05)] flex flex-col gap-4 hover:shadow-[0_8px_30px_rgba(14,165,233,0.1)] hover:border-sky-200/80 transition-all"
+      className="bg-white/95 backdrop-blur-md p-6 rounded-[2rem] border border-white shadow-[0_12px_30px_rgba(7,37,92,0.12)] flex flex-col gap-4 hover:shadow-[0_16px_38px_rgba(7,37,92,0.18)] hover:border-sky-200 transition-all"
     >
       <div>
         <h4 className="font-black text-sky-950 text-base md:text-lg mb-1.5 flex items-center gap-2 tracking-tight">
@@ -89,17 +93,42 @@ function ActivityCard({ activity, index }: ActivityCardProps) {
         <CodeBlock code={activity.code} language={activity.codeLanguage} />
       )}
 
-      {activity.link && (
-        <div className="pt-1">
-          <a 
-            href={activity.link} 
-            target="_blank" 
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-50/80 hover:bg-sky-600 hover:text-white px-4 py-2.5 rounded-full border border-sky-200/80 shadow-xs hover:shadow-md transition-all duration-200 group"
-          >
-            <span>Ver Atividade Completa</span>
-            <ExternalLink size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </a>
+      {(activity.link || activity.pdf) && (
+        <div className="pt-1 flex flex-wrap items-center gap-2.5">
+          {activity.link && (
+            <a 
+              href={activity.link} 
+              target="_blank" 
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-50/80 hover:bg-sky-600 hover:text-white px-4 py-2.5 rounded-full border border-sky-200/80 shadow-xs hover:shadow-md transition-all duration-200 group"
+            >
+              <span>Ver Atividade Completa</span>
+              <ExternalLink size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </a>
+          )}
+
+          {activity.pdf && (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenPdf({ url: activity.pdf!, title: activity.title })}
+                className="inline-flex items-center gap-2 text-xs font-bold text-white bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 px-4 py-2.5 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+              >
+                <FileText size={13} />
+                <span>Visualizar PDF</span>
+              </button>
+              <a
+                href={activity.pdf}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50/80 hover:bg-sky-100 px-3.5 py-2.5 rounded-full border border-sky-200/80 shadow-xs transition-all duration-200"
+                title="Abrir ou baixar PDF"
+              >
+                <Download size={13} />
+                <span>Abrir PDF</span>
+              </a>
+            </>
+          )}
         </div>
       )}
 
@@ -117,57 +146,88 @@ function ActivityCard({ activity, index }: ActivityCardProps) {
 }
 
 export function SubjectAreas() {
-  const [activeTrimester, setActiveTrimester] = useState<1 | 2>(2);
+  const [activeTrimester, setActiveTrimester] = useState<1 | 2 | 3>(3);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activePdf, setActivePdf] = useState<{ url: string; title: string } | null>(null);
 
-  const currentData = TRIMESTER_DATA[activeTrimester] || TRIMESTER_DATA[2];
+  useEffect(() => {
+    if (!activePdf) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActivePdf(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePdf]);
 
-  const handleTrimesterChange = (trim: 1 | 2) => {
+  const currentData = TRIMESTER_DATA[activeTrimester] || TRIMESTER_DATA[3];
+
+  const handleTrimesterChange = (trim: 1 | 2 | 3) => {
     setActiveTrimester(trim);
     setSelectedId(null);
   };
 
   const renderSubjectList = (list: Subject[], icon: ReactNode, title: string) => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 px-3 mb-1">
-        <span className="p-2.5 bg-white/90 rounded-2xl text-sky-600 shadow-xs border border-sky-100">
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-3 px-2 mb-1">
+        <span className="p-2.5 bg-white/95 rounded-2xl text-sky-800 shadow-md border border-white">
           {icon}
         </span>
         <div className="flex items-center justify-between flex-1">
-          <h3 className="font-black text-sky-950 uppercase tracking-widest text-xs">{title}</h3>
-          <span className="text-[11px] font-bold text-sky-700 bg-white/90 px-3 py-1 rounded-full border border-sky-100 shadow-xs">
+          <h3 className="font-black text-white uppercase tracking-widest text-xs drop-shadow-[0_2px_6px_rgba(6,28,74,0.35)]">
+            {title}
+          </h3>
+          <span className="text-xs font-bold text-sky-50/95 tabular-nums drop-shadow-[0_1px_4px_rgba(6,28,74,0.3)]">
             {list.length} {list.length === 1 ? 'matéria' : 'matérias'}
           </span>
         </div>
       </div>
-      
+
       {list.map((subject) => {
         const isOpen = selectedId === subject.id;
         return (
-          <div key={subject.id} className="relative">
+          <div key={subject.id} className="relative pt-5">
             <button
+              type="button"
               onClick={() => setSelectedId(isOpen ? null : subject.id)}
               className={cn(
-                "w-full flex items-center justify-between p-5 sm:p-6 rounded-[2.2rem] transition-all duration-300 border shadow-xs cursor-pointer",
-                isOpen 
-                  ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white border-sky-400 shadow-[0_10px_25px_rgba(14,165,233,0.3)] scale-[1.01]" 
-                  : "bg-white/80 text-sky-950 border-white/80 hover:bg-white hover:border-sky-200 hover:shadow-md hover:translate-x-1"
+                "relative w-full flex items-center justify-between px-7 sm:px-8 py-5 sm:py-6 rounded-[2.75rem] transition-all duration-200 cursor-pointer group",
+                isOpen
+                  ? "bg-sky-800 text-white drop-shadow-[0_16px_28px_rgba(7,37,92,0.32)]"
+                  : "bg-white text-sky-950 hover:bg-sky-50 hover:-translate-y-0.5 drop-shadow-[0_12px_24px_rgba(7,37,92,0.16)]"
               )}
             >
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-base md:text-lg tracking-tight">{subject.name}</span>
+              {/* Cloud top domes (inherit button background seamlessly) */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3.5 left-7 w-14 h-14 rounded-full bg-inherit transition-colors duration-200"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 left-16 w-20 h-20 rounded-full bg-inherit transition-colors duration-200"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-4 left-32 w-16 h-16 rounded-full bg-inherit transition-colors duration-200"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3 right-10 w-14 h-14 rounded-full bg-inherit transition-colors duration-200"
+              />
+
+              <div className="relative z-10 flex items-center gap-3 min-w-0">
+                <span className="font-bold text-base md:text-lg tracking-tight text-left">
+                  {subject.name}
+                </span>
                 <span className={cn(
-                  "text-[10px] font-black px-2.5 py-0.5 rounded-full transition-colors",
-                  isOpen 
-                    ? "bg-white/25 text-white" 
-                    : "bg-sky-50 text-sky-600 border border-sky-100"
+                  "text-xs font-semibold tabular-nums whitespace-nowrap shrink-0",
+                  isOpen ? "text-sky-200" : "text-sky-700/80"
                 )}>
-                  {subject.activities.length} {subject.activities.length === 1 ? 'atividade' : 'atividades'}
+                  · {subject.activities.length} {subject.activities.length === 1 ? 'atividade' : 'atividades'}
                 </span>
               </div>
               <div className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
-                isOpen ? "bg-white/20 text-white rotate-180" : "bg-sky-50 text-sky-600"
+                "relative z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shrink-0",
+                isOpen ? "bg-white/20 text-white rotate-180" : "bg-sky-100/80 text-sky-800 group-hover:bg-sky-200/80"
               )}>
                 <ChevronDown size={18} />
               </div>
@@ -184,7 +244,12 @@ export function SubjectAreas() {
                 >
                   <div className="p-2 sm:p-4 flex flex-col gap-3.5 mt-2">
                     {subject.activities.map((activity, idx) => (
-                      <ActivityCard key={`${subject.id}-${idx}`} activity={activity} index={idx} />
+                      <ActivityCard
+                        key={`${subject.id}-${idx}`}
+                        activity={activity}
+                        index={idx}
+                        onOpenPdf={setActivePdf}
+                      />
                     ))}
                   </div>
                 </motion.div>
@@ -201,48 +266,36 @@ export function SubjectAreas() {
       {/* Header & Trimester Toggle */}
       <div className="flex flex-col items-center gap-6 text-center">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-white/85 px-4 py-1.5 rounded-full border border-white/90 mb-3 shadow-xs">
-            <span>Ensino Médio e Técnico</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-sky-950 tracking-tight mb-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-sky-100 mb-2 drop-shadow-[0_1px_4px_rgba(6,28,74,0.35)]">
+            Ensino Médio e Técnico
+          </p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-3 drop-shadow-[0_3px_14px_rgba(6,28,74,0.35)] text-balance">
             Meu Aprendizado
           </h2>
-          <p className="text-sky-900/80 text-sm sm:text-base font-medium max-w-md mx-auto leading-relaxed">
+          <p className="text-sky-50/95 text-sm sm:text-base font-medium max-w-md mx-auto leading-relaxed drop-shadow-[0_1px_6px_rgba(6,28,74,0.28)]">
             Explore as produções, relatórios e projetos práticos desenvolvidos em cada trimestre.
           </p>
         </div>
 
         {/* Trimestre Selector Switch */}
-        <div className="bg-white/80 backdrop-blur-xl p-1.5 rounded-full border border-white/90 shadow-[0_8px_30px_rgba(14,165,233,0.1)] flex items-center gap-1 relative z-20">
-          <button
-            onClick={() => handleTrimesterChange(1)}
-            className={cn(
-              "px-6 sm:px-8 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer",
-              activeTrimester === 1 
-                ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-500/25" 
-                : "text-sky-800 hover:text-sky-950 hover:bg-sky-50/60"
-            )}
-          >
-            <span className="flex items-center gap-2">
-              <Calendar size={14} />
-              1º Trimestre
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleTrimesterChange(2)}
-            className={cn(
-              "px-6 sm:px-8 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer",
-              activeTrimester === 2 
-                ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-500/25" 
-                : "text-sky-800 hover:text-sky-950 hover:bg-sky-50/60"
-            )}
-          >
-            <span className="flex items-center gap-2">
-              <Calendar size={14} />
-              2º Trimestre
-            </span>
-          </button>
+        <div className="bg-white/92 backdrop-blur-xl p-1.5 rounded-full border border-white shadow-[0_14px_38px_rgba(7,37,92,0.18)] flex flex-wrap justify-center items-center gap-1 relative z-20">
+          {([1, 2, 3] as const).map((trim) => (
+            <button
+              key={trim}
+              onClick={() => handleTrimesterChange(trim)}
+              className={cn(
+                "px-4 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer whitespace-nowrap shrink-0",
+                activeTrimester === trim
+                  ? "bg-gradient-to-r from-sky-800 to-sky-600 text-white shadow-md shadow-sky-900/20"
+                  : "text-sky-900 hover:text-sky-800 hover:bg-sky-50"
+              )}
+            >
+              <span className="flex items-center gap-1.5 sm:gap-2">
+                <Calendar size={14} />
+                {trim}º Trimestre
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -262,6 +315,93 @@ export function SubjectAreas() {
           {/* Coluna Técnica */}
           {renderSubjectList(currentData.technical, <Laptop size={18} />, "Formação Técnica")}
         </motion.div>
+      </AnimatePresence>
+
+      {/* PDF Modal Viewer */}
+      <AnimatePresence>
+        {activePdf && (() => {
+          const pages = (pdfPagesData as Record<string, string[]>)[activePdf.url] ?? [];
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setActivePdf(null)}
+              className="fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                transition={{ duration: 0.2 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-5xl bg-white rounded-[2rem] border border-white/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              >
+                <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-sky-100 bg-sky-50/70">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                      <FileText size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-sky-950 text-sm sm:text-base truncate">
+                        {activePdf.title}
+                      </h3>
+                      {pages.length > 0 && (
+                        <p className="text-[11px] font-semibold text-sky-600">
+                          {pages.length} {pages.length === 1 ? 'página' : 'páginas'}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={activePdf.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-white hover:bg-sky-600 hover:text-white px-3.5 py-2 rounded-full border border-sky-200 transition-colors"
+                    >
+                      <Download size={13} />
+                      <span className="hidden sm:inline">Abrir PDF original</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActivePdf(null)}
+                      className="w-9 h-9 rounded-full bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 flex items-center justify-center transition-colors cursor-pointer"
+                      aria-label="Fechar visualizador de PDF"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 bg-slate-100 overflow-y-auto p-4 sm:p-6">
+                  {pages.length > 0 ? (
+                    <div className="flex flex-col items-center gap-5 max-w-4xl mx-auto">
+                      {pages.map((pageUrl, pageIndex) => (
+                        <div key={pageUrl} className="w-full flex flex-col items-center gap-2">
+                          <img
+                            src={pageUrl}
+                            alt={`${activePdf.title} - Página ${pageIndex + 1}`}
+                            loading={pageIndex < 2 ? 'eager' : 'lazy'}
+                            className="w-full h-auto rounded-xl shadow-md border border-slate-200 bg-white"
+                          />
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            Página {pageIndex + 1} de {pages.length}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <iframe
+                      src={activePdf.url}
+                      title={activePdf.title}
+                      className="w-full h-full min-h-[65vh] sm:min-h-[75vh] border-0 rounded-xl"
+                    />
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
     </section>
   );
