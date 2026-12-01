@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Resume } from './components/Resume';
-import { SubjectAreas } from './components/SubjectAreas';
+import { SubjectAreas, LearningTab } from './components/SubjectAreas';
 
 const PINPOINT_STARS = [
   { top: '6%', left: '14%', size: 2, duration: '7.5s', delay: '0s' },
@@ -33,6 +34,8 @@ const GLINT_STARS = [
 ];
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<LearningTab>(3);
+
   return (
     <div className="flex flex-col min-h-screen font-sans antialiased text-sky-950 selection:bg-sky-200 selection:text-sky-950 relative overflow-x-hidden">
       {/* Mature atmospheric twilight-to-sky backdrop with slow-twinkling stars & soft horizon clouds */}
@@ -98,13 +101,13 @@ export default function App() {
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white/85 via-white/45 to-transparent backdrop-blur-[2px]" />
       </div>
 
-      <Navbar />
+      <Navbar onSelectLearningTab={setActiveTab} />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-5 sm:px-8 pt-24 sm:pt-28 pb-32 flex flex-col gap-24 sm:gap-28 relative z-10">
         <Hero />
         <About />
         <Resume />
-        <SubjectAreas />
+        <SubjectAreas activeTab={activeTab} onTabChange={setActiveTab} />
       </main>
 
       <footer className="py-10 text-center text-sky-950/80 text-xs font-bold uppercase tracking-widest relative z-10">

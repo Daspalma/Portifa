@@ -1,20 +1,35 @@
 import { useState, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
+import type { LearningTab } from './SubjectAreas';
 
-const navItems = [
+interface NavItem {
+  name: string;
+  href: string;
+  tab?: LearningTab;
+}
+
+const navItems: NavItem[] = [
   { name: 'Sobre', href: '#sobre' },
   { name: 'Currículo', href: '#curriculo' },
-  { name: 'Matérias', href: '#materias' },
+  { name: 'Matérias', href: '#materias', tab: 3 },
+  { name: 'Outros Anos', href: '#materias', tab: 'outros' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onSelectLearningTab?: (tab: LearningTab) => void;
+}
+
+export function Navbar({ onSelectLearningTab }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+  const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, item: NavItem) => {
     e.preventDefault();
     setIsOpen(false);
-    const targetElement = document.querySelector(href);
+    if (item.tab !== undefined && onSelectLearningTab) {
+      onSelectLearningTab(item.tab);
+    }
+    const targetElement = document.querySelector(item.href);
     if (targetElement) {
       const navOffset = 90;
       const elementPosition = targetElement.getBoundingClientRect().top;
@@ -30,7 +45,7 @@ export function Navbar() {
     <nav className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] max-w-4xl bg-white/90 backdrop-blur-xl border border-white rounded-full px-6 sm:px-8 py-3 flex items-center justify-between gap-8 z-50 shadow-[0_14px_40px_rgba(7,37,92,0.18)] transition-all">
       <a
         href="#home"
-        onClick={(e) => scrollToSection(e, '#home')}
+        onClick={(e) => scrollToSection(e, { name: 'Início', href: '#home' })}
         className="flex items-center gap-3 cursor-pointer group whitespace-nowrap shrink-0"
       >
         <div className="w-8 h-8 bg-gradient-to-tr from-sky-800 to-sky-500 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-md shadow-sky-900/20 group-hover:scale-105 transition-transform duration-200">
@@ -46,7 +61,7 @@ export function Navbar() {
           <a
             key={item.name}
             href={item.href}
-            onClick={(e) => scrollToSection(e, item.href)}
+            onClick={(e) => scrollToSection(e, item)}
             className="text-sm font-bold text-sky-950/80 hover:text-sky-700 transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
           >
             {item.name}
@@ -76,8 +91,8 @@ export function Navbar() {
               <a
                 key={item.name}
                 href={item.href}
-                onClick={(e) => scrollToSection(e, item.href)}
-                className="text-base font-bold text-sky-950 hover:text-blue-700 hover:bg-sky-50 px-4 py-3 rounded-2xl transition-colors cursor-pointer"
+                onClick={(e) => scrollToSection(e, item)}
+                className="text-base font-bold text-sky-950 hover:text-sky-700 hover:bg-sky-50 px-4 py-3 rounded-2xl transition-colors cursor-pointer"
               >
                 {item.name}
               </a>

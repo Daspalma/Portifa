@@ -40,8 +40,8 @@ export function About() {
               que sempre me apoiam e incentivam a seguir em frente.
             </p>
             <p>
-              Minhas expectativas para o futuro incluem trabalhar em home office, morar sozinho e construir minha própria família. 
-              Sou apaixonado por tecnologia e vejo no estudo constante o caminho para alcançar meus objetivos.
+              Minhas expectativas para o futuro incluem cursar Nutrição — uma área com a qual me identifico muito por gostar bastante de comidas saudáveis e de cuidar da alimentação — além de trabalhar em home office, morar sozinho e construir minha própria família. 
+              Também sou apaixonado por tecnologia e vejo no estudo constante o caminho para alcançar meus objetivos.
             </p>
           </div>
         </div>

@@ -15,9 +15,33 @@ import {
   Layers,
   FileText,
   Download,
-  X
+  X,
+  FolderArchive
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+
+export type LearningTab = 1 | 2 | 3 | 'outros';
+
+const PREVIOUS_PORTFOLIOS = [
+  {
+    year: '1º Ano',
+    period: '2024',
+    platform: 'Canva',
+    title: 'Portfólio do 1º Ano',
+    description:
+      'Acesse meu portfólio completo do 1º ano do Ensino Médio e Técnico com as produções, projetos iniciais e registros de aprendizagem desenvolvidos ao longo de 2024.',
+    url: 'https://canva.link/7of1edajoqw9d3v',
+  },
+  {
+    year: '2º Ano',
+    period: '2025',
+    platform: 'Google Sites',
+    title: 'Portfólio do 2º Ano',
+    description:
+      'Acesse meu portfólio completo do 2º ano do Ensino Médio e Técnico reunindo os projetos integradores, atividades da Base Comum e evolução técnica em 2025.',
+    url: 'https://sites.google.com/estudante.sesisenai.org.br/portifolio-2/in%C3%ADcio',
+  },
+];
 
 function CodeBlock({ code, language }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -145,8 +169,12 @@ function ActivityCard({ activity, index, onOpenPdf }: ActivityCardProps) {
   );
 }
 
-export function SubjectAreas() {
-  const [activeTrimester, setActiveTrimester] = useState<1 | 2 | 3>(3);
+interface SubjectAreasProps {
+  activeTab: LearningTab;
+  onTabChange: (tab: LearningTab) => void;
+}
+
+export function SubjectAreas({ activeTab, onTabChange }: SubjectAreasProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activePdf, setActivePdf] = useState<{ url: string; title: string } | null>(null);
 
@@ -159,10 +187,15 @@ export function SubjectAreas() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activePdf]);
 
-  const currentData = TRIMESTER_DATA[activeTrimester] || TRIMESTER_DATA[3];
+  useEffect(() => {
+    setSelectedId(null);
+  }, [activeTab]);
 
-  const handleTrimesterChange = (trim: 1 | 2 | 3) => {
-    setActiveTrimester(trim);
+  const currentData =
+    typeof activeTab === 'number' ? TRIMESTER_DATA[activeTab] || TRIMESTER_DATA[3] : TRIMESTER_DATA[3];
+
+  const handleTabChange = (tab: LearningTab) => {
+    onTabChange(tab);
     setSelectedId(null);
   };
 
@@ -277,15 +310,16 @@ export function SubjectAreas() {
           </p>
         </div>
 
-        {/* Trimestre Selector Switch */}
+        {/* Trimestre & Outros Anos Selector Switch */}
         <div className="bg-white/92 backdrop-blur-xl p-1.5 rounded-full border border-white shadow-[0_14px_38px_rgba(7,37,92,0.18)] flex flex-wrap justify-center items-center gap-1 relative z-20">
           {([1, 2, 3] as const).map((trim) => (
             <button
               key={trim}
-              onClick={() => handleTrimesterChange(trim)}
+              type="button"
+              onClick={() => handleTabChange(trim)}
               className={cn(
-                "px-4 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer whitespace-nowrap shrink-0",
-                activeTrimester === trim
+                "px-3.5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer whitespace-nowrap shrink-0",
+                activeTab === trim
                   ? "bg-gradient-to-r from-sky-800 to-sky-600 text-white shadow-md shadow-sky-900/20"
                   : "text-sky-900 hover:text-sky-800 hover:bg-sky-50"
               )}
@@ -296,25 +330,87 @@ export function SubjectAreas() {
               </span>
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('outros')}
+            className={cn(
+              "px-3.5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all relative cursor-pointer whitespace-nowrap shrink-0",
+              activeTab === 'outros'
+                ? "bg-gradient-to-r from-sky-800 to-sky-600 text-white shadow-md shadow-sky-900/20"
+                : "text-sky-900 hover:text-sky-800 hover:bg-sky-50"
+            )}
+          >
+            <span className="flex items-center gap-1.5 sm:gap-2">
+              <FolderArchive size={14} />
+              Outros Anos
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* Subjects Grid */}
+      {/* Subjects Grid or Previous Years Portfolios */}
       <AnimatePresence mode="wait">
-        <motion.div
-          key={activeTrimester}
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.25 }}
-          className="grid lg:grid-cols-2 gap-8 md:gap-10 items-start"
-        >
-          {/* Coluna Geral */}
-          {renderSubjectList(currentData.general, <BookOpen size={18} />, "Base Comum (BNCC)")}
+        {activeTab === 'outros' ? (
+          <motion.div
+            key="outros"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.25 }}
+            className="grid md:grid-cols-2 gap-6 items-stretch"
+          >
+            {PREVIOUS_PORTFOLIOS.map((portfolio) => (
+              <div
+                key={portfolio.year}
+                className="bg-white/94 backdrop-blur-xl p-7 sm:p-9 rounded-[2.5rem] border border-white shadow-[0_20px_50px_rgba(7,37,92,0.16)] flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-sky-700 tabular-nums">
+                    <span>{portfolio.year}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{portfolio.period}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{portfolio.platform}</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-sky-950 tracking-tight">
+                    {portfolio.title}
+                  </h3>
+                  <p className="text-sm sm:text-base text-sky-950/80 leading-relaxed">
+                    {portfolio.description}
+                  </p>
+                </div>
 
-          {/* Coluna Técnica */}
-          {renderSubjectList(currentData.technical, <Laptop size={18} />, "Formação Técnica")}
-        </motion.div>
+                <div className="pt-2">
+                  <a
+                    href={portfolio.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-800 to-sky-600 hover:from-sky-900 hover:to-sky-700 px-5 py-3 rounded-full shadow-md shadow-sky-900/20 transition-all duration-200 group whitespace-nowrap shrink-0"
+                  >
+                    <span>Acessar {portfolio.title}</span>
+                    <ExternalLink size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.25 }}
+            className="grid lg:grid-cols-2 gap-8 md:gap-10 items-start"
+          >
+            {/* Coluna Geral */}
+            {renderSubjectList(currentData.general, <BookOpen size={18} />, "Base Comum (BNCC)")}
+
+            {/* Coluna Técnica */}
+            {renderSubjectList(currentData.technical, <Laptop size={18} />, "Formação Técnica")}
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* PDF Modal Viewer */}
